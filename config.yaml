@@ -1,0 +1,175 @@
+llm:
+  current_provider: "deepseek"
+  
+  providers:
+    deepseek:
+      api_key: "${DEEPSEEK_API_KEY}"
+      base_url: "https://api.deepseek.com"
+      model: "deepseek-chat"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 60
+    
+    openai:
+      api_key: "${OPENAI_API_KEY}"
+      base_url: "https://api.openai.com/v1"
+      model: "gpt-4o"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 60
+    
+    azure_openai:
+      api_key: "${AZURE_OPENAI_API_KEY}"
+      base_url: "${AZURE_OPENAI_ENDPOINT}"
+      api_version: "2024-02-15-preview"
+      deployment_name: "gpt-4o"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 60
+    
+    zhipu:
+      api_key: "${ZHIPU_API_KEY}"
+      base_url: "https://open.bigmodel.cn/api/paas/v4"
+      model: "glm-4"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 60
+    
+    qwen:
+      api_key: "${QWEN_API_KEY}"
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      model: "qwen-max"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 60
+    
+    ollama:
+      base_url: "http://localhost:11434/v1"
+      model: "qwen2.5:14b"
+      max_tokens: 8192
+      temperature: 0.1
+      max_retries: 3
+      timeout: 120
+
+document_splitter:
+  max_chunk_size: 3000
+  min_chunk_size: 500
+  overlap_size: 200
+  header_patterns:
+    - '^#{1,6}\s+.+$'
+    - '^第[一二三四五六七八九十]+[章节]\s+.+$'
+    - '^[一二三四五六七八九十]+、.+$'
+    - '^\d+\.\s+.+$'
+
+processing:
+  batch_size: 10
+  delay_between_requests: 2
+  max_concurrent_requests: 3
+
+output:
+  format: "neo4j"
+  directory: "./kg_output"
+  available_formats:
+    - "csv"
+    - "neo4j"
+  debug_dir: "./llm_debug"
+
+entity_id_prefixes:
+  EquipmentCategory: "ZB"
+  Equipment: "SB"
+  Component: "BJ"
+  Fault: "GZ"
+  FaultPhenomenon: "GZXX"
+  FaultReason: "GZYY"
+  MaintenanceAction: "WX"
+  SafetyNotice: "ZY"
+  KnowledgeSource: "LY"
+
+entity_attributes:
+  EquipmentCategory:
+    - "category_id"
+    - "name"
+    - "description"
+    - "source_id"
+  Equipment:
+    - "equipment_id"
+    - "name"
+    - "type"
+    - "model"
+    - "source_id"
+  Component:
+    - "component_id"
+    - "name"
+    - "spec"
+    - "type"
+    - "source_id"
+  Fault:
+    - "fault_id"
+    - "name"
+    - "fault_type"
+    - "severity"
+    - "occurrence_frequency"
+    - "description"
+    - "source_id"
+  FaultPhenomenon:
+    - "phenomenon_id"
+    - "description"
+    - "source_id"
+  FaultReason:
+    - "cause_id"
+    - "cause_name"
+    - "description"
+    - "category"
+    - "source_id"
+    - "level"
+  MaintenanceAction:
+    - "action_id"
+    - "step_order"
+    - "description"
+    - "estimated_time"
+    - "tools"
+    - "source_id"
+  SafetyNotice:
+    - "notice_id"
+    - "level"
+    - "description"
+    - "consequence"
+    - "source_id"
+  KnowledgeSource:
+    - "source_id"
+    - "name"
+    - "type"
+    - "chapter"
+    - "section"
+    - "reliability"
+
+relation_types:
+  - from: "EquipmentCategory"
+    to: "Equipment"
+    relation: "CONTAINS"
+  - from: "Equipment"
+    to: "Component"
+    relation: "CONSISTS_OF"
+  - from: "Equipment"
+    to: "Fault"
+    relation: "HAS_FAULT"
+  - from: "Fault"
+    to: "FaultPhenomenon"
+    relation: "PRESENTS_AS"
+  - from: "Fault"
+    to: "FaultReason"
+    relation: "CAUSED_BY"
+  - from: "FaultReason"
+    to: "Component"
+    relation: "RELATES_TO"
+  - from: "Fault"
+    to: "MaintenanceAction"
+    relation: "FIXED_BY"
+  - from: "MaintenanceAction"
+    to: "SafetyNotice"
+    relation: "HAS_NOTICE"
